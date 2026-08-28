@@ -6,28 +6,90 @@
 <title>TPAC 학습·문제풀이 — 자금세탁방지 업무능력 검정시험</title>
 <meta name="description" content="TPAC 자금세탁방지 업무능력 검정시험 대비. 과목별 개념 학습, 플래시카드, 문제풀이, 모의고사, 연혁표." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet" />
+<meta name="theme-color" content="#f7f4ec" />
 <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
 <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
 <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 <style>
-  * { box-sizing: border-box; }
+  :root {
+    --ink:#12233b; --ink2:#1d3a5f; --paper:#f7f4ec; --paper2:#ffffff;
+    --gold:#b98a2e; --gold-soft:#e7d9b0; --line:#ded5c3;
+    --ok:#2f6b4f; --ok-bg:#e6f0ea; --bad:#a23b34; --bad-bg:#f7e7e4; --mute:#6b6355;
+    --card-shadow:0 1px 2px rgba(18,35,59,.04), 0 8px 24px -12px rgba(18,35,59,.10);
+    --bar-bg:rgba(247,244,236,.88);
+    --panel:#12233b; --panel-fg:#ffffff; --panel-sub:#e7d9b0; --panel-body:#dbe3ee;
+    --h1:38px; --h2:25px; --qtext:19px; --shell-x:16px; --shell-top:26px; --radius:14px;
+  }
+  html[data-theme="dark"] {
+    --ink:#e8eef6; --ink2:#c3d2e4; --paper:#0e1520; --paper2:#17202e;
+    --gold:#d7ad57; --gold-soft:#4a3d21; --line:#2b3648;
+    --ok:#67b48d; --ok-bg:#16281f; --bad:#e08880; --bad-bg:#2c1a19; --mute:#94a1b3;
+    --card-shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 28px -14px rgba(0,0,0,.6);
+    --bar-bg:rgba(14,21,32,.9);
+    --panel:#1e2a3c; --panel-fg:#f2f6fb; --panel-sub:#d7ad57; --panel-body:#c3d2e4;
+  }
+  @media (prefers-color-scheme: dark) {
+    html[data-theme="auto"] {
+      --ink:#e8eef6; --ink2:#c3d2e4; --paper:#0e1520; --paper2:#17202e;
+      --gold:#d7ad57; --gold-soft:#4a3d21; --line:#2b3648;
+      --ok:#67b48d; --ok-bg:#16281f; --bad:#e08880; --bad-bg:#2c1a19; --mute:#94a1b3;
+      --card-shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 28px -14px rgba(0,0,0,.6);
+      --bar-bg:rgba(14,21,32,.9);
+      --panel:#1e2a3c; --panel-fg:#f2f6fb; --panel-sub:#d7ad57; --panel-body:#c3d2e4;
+    }
+  }
+  @media (max-width: 560px) {
+    :root { --h1:28px; --h2:21px; --qtext:17px; --shell-x:13px; --shell-top:16px; --radius:12px; }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin:0; padding:0; }
   body {
-    background:#f7f4ec;
-    font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',system-ui,sans-serif;
-    -webkit-font-smoothing:antialiased;
+    background:var(--paper); color:var(--ink);
+    font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Malgun Gothic',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    transition:background .2s ease;
   }
   .serif { font-family:'Noto Serif KR', Georgia, serif; }
-  button { font-family:inherit; }
+  button, input { font-family:inherit; color:inherit; }
+  button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+    outline:2px solid var(--gold); outline-offset:2px;
+  }
   ::-webkit-scrollbar { width:10px; height:10px; }
-  ::-webkit-scrollbar-thumb { background:#d9d0bd; border-radius:999px; }
+  ::-webkit-scrollbar-thumb { background:var(--line); border-radius:999px; }
   @keyframes fadein { from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;} }
   .fade { animation: fadein .22s ease; }
   .flip-inner { transition: transform .5s; transform-style: preserve-3d; position:relative; }
   .flip-inner.flipped { transform: rotateY(180deg); }
   .flip-face { backface-visibility:hidden; -webkit-backface-visibility:hidden; position:absolute; inset:0; }
   .flip-back { transform: rotateY(180deg); }
+
+  /* 상단 고정 바 (진행률·타이머) */
+  .stickybar {
+    position:sticky; top:0; z-index:20; margin:0 calc(-1 * var(--shell-x));
+    padding:10px var(--shell-x) 9px; background:var(--bar-bg);
+    backdrop-filter:saturate(150%) blur(10px); -webkit-backdrop-filter:saturate(150%) blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  /* 하단 고정 액션 바 */
+  .actionbar {
+    position:fixed; left:0; right:0; bottom:0; z-index:30;
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+    background:var(--bar-bg); backdrop-filter:saturate(150%) blur(10px);
+    -webkit-backdrop-filter:saturate(150%) blur(10px); border-top:1px solid var(--line);
+  }
+  .actionbar-inner { max-width:760px; margin:0 auto; display:flex; gap:8px; }
+  .has-actionbar { padding-bottom:104px !important; }
+  .press { transition:transform .08s ease, background .15s ease, border-color .15s ease; }
+  .press:active { transform:scale(.985); }
+  .card-hover { transition:transform .12s ease, box-shadow .15s ease, border-color .15s ease; }
+  @media (hover:hover) { .card-hover:hover { transform:translateY(-1px); box-shadow:var(--card-shadow); } }
+  kbd {
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; padding:1px 5px;
+    border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; color:var(--mute);
+  }
 </style>
 </head>
 <body>
@@ -40,11 +102,16 @@
 <script type="text/babel">
 const { useState } = React;
 
+/* 색상은 CSS 변수를 참조합니다 — 다크모드는 :root 팔레트 교체로 동작합니다. */
 const C = {
-  ink:"#12233b", ink2:"#1d3a5f", paper:"#f7f4ec", paper2:"#ffffff",
-  gold:"#b98a2e", goldSoft:"#e7d9b0", line:"#d9d0bd",
-  ok:"#2f6b4f", okBg:"#e5f0e9", bad:"#a23b34", badBg:"#f6e6e3", mute:"#6b6355",
+  ink:"var(--ink)", ink2:"var(--ink2)", paper:"var(--paper)", paper2:"var(--paper2)",
+  gold:"var(--gold)", goldSoft:"var(--gold-soft)", line:"var(--line)",
+  ok:"var(--ok)", okBg:"var(--ok-bg)", bad:"var(--bad)", badBg:"var(--bad-bg)", mute:"var(--mute)",
+  shadow:"var(--card-shadow)",
+  panel:"var(--panel)", panelFg:"var(--panel-fg)", panelSub:"var(--panel-sub)", panelBody:"var(--panel-body)",
 };
+/* 어두운 배경(C.ink) 위에 얹는 글자색 — 다크모드에서도 대비를 유지 */
+const ON_INK = { fg:"var(--paper)", sub:"var(--gold)" };
 const CIRCLED = ["①","②","③","④","⑤"];
 
 // 부정형 문제 감지 ("옳지 않은/아닌/틀린/사실과 다른 것은?")
@@ -114,8 +181,10 @@ const Store = {
     if (!d || typeof d!=="object") d = {};
     d.stats = d.stats || {};
     d.sessions = d.sessions || [];
-    d.prefs = d.prefs || { weak:true };
+    d.prefs = d.prefs || {};
     if (typeof d.prefs.weak !== "boolean") d.prefs.weak = true;
+    if (typeof d.prefs.guideOpen !== "boolean") d.prefs.guideOpen = true;
+    if (!d.prefs.theme) d.prefs.theme = "auto";   // auto | light | dark
     this._d = d;
     return d;
   },
@@ -138,7 +207,9 @@ const Store = {
   },
   prefs(){ return this.load().prefs; },
   setWeak(v){ const d=this.load(); d.prefs.weak=!!v; this.save(); },
-  reset(){ this._d = { stats:{}, sessions:[], prefs:{ weak:true } }; this.save(); },
+  setGuideOpen(v){ const d=this.load(); d.prefs.guideOpen=!!v; this.save(); },
+  setTheme(v){ const d=this.load(); d.prefs.theme=v; this.save(); applyTheme(v); },
+  reset(){ const t=this.load().prefs.theme; this._d = { stats:{}, sessions:[], prefs:{ weak:true, guideOpen:true, theme:t } }; this.save(); },
   /* 누적 통계 요약: 주제(unit)별 정답률 + 취약 문항 수 */
   summary(){
     const d = this.load(), byUnit = {};
@@ -152,6 +223,17 @@ const Store = {
     return { seen, r, w, weak, byUnit };
   },
 };
+
+/* 테마 적용 — html[data-theme]를 바꾸면 CSS 팔레트가 교체됩니다 */
+function applyTheme(mode){
+  try {
+    document.documentElement.dataset.theme = mode || "auto";
+    const dark = mode==="dark" || (mode!=="light" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", dark ? "#0e1520" : "#f7f4ec");
+  } catch(e){}
+}
+applyTheme(Store.load().prefs.theme);
 
 /* 취약 문항 우선 가중치 — 많이 틀린 문항이 더 자주 나옵니다.
    미학습 3 / 틀린 적 있음 5~10 / 맞히기만 함 1 (2회 이상 맞히면 0.5) */
@@ -182,6 +264,24 @@ function prepPoolWeighted(list, weak){
   if (!weak) return prepPool(list);
   return weightedPick(list, list.length, true).map(shuffleChoices);
 }
+/* 문항 배열의 학습 통계 — 목록에 정답률·취약 배지를 붙이는 데 사용 */
+function statsOf(list){
+  let seen=0, r=0, w=0, weak=0;
+  (list||[]).forEach(q=>{ const st=Store.stat(q); if(!st) return; seen++; r+=st.r; w+=st.w; if(st.w>st.r) weak++; });
+  return { seen, total:(list||[]).length, rate:(r+w)?Math.round(r/(r+w)*100):null, weak };
+}
+/* 목록용 배지 */
+function StatBadge({ st }) {
+  if (!st || !st.seen) return <span style={{ fontSize:11.5, color:C.mute }}>미학습</span>;
+  const hi = st.rate>=80, mid = st.rate>=60 && !hi;
+  const col = hi?C.ok : mid?C.ink : C.bad;          // 중간 등급은 골드 배경 위 본문색 — 다크모드 대비 확보
+  return <span style={{ display:"inline-flex", gap:7, alignItems:"center", flexWrap:"wrap" }}>
+    <span style={{ fontSize:11.5, fontWeight:800, color:col, background:hi?C.okBg:mid?C.goldSoft:C.badBg,
+      padding:"2px 8px", borderRadius:999 }}>정답률 {st.rate}%</span>
+    {st.weak>0 && <span style={{ fontSize:11.5, color:C.bad, fontWeight:700 }}>취약 {st.weak}</span>}
+    <span style={{ fontSize:11.5, color:C.mute }}>{st.seen}/{st.total} 학습</span>
+  </span>;
+}
 function fmtTime(sec){
   const m = Math.floor(Math.max(0,sec)/60), s = Math.max(0,sec)%60;
   return m+":"+String(s).padStart(2,"0");
@@ -194,14 +294,14 @@ const TIMELINE = window.TPAC_TIMELINE;
 const SUMMARY = window.TPAC_SUMMARY;
 
 function Pill({ children, tone }) {
-  const map = { gold:{bg:C.goldSoft,fg:C.ink}, navy:{bg:C.ink,fg:"#fff"}, ok:{bg:C.okBg,fg:C.ok}, bad:{bg:C.badBg,fg:C.bad} };
+  const map = { gold:{bg:C.goldSoft,fg:C.ink}, navy:{bg:C.panel,fg:C.panelFg}, ok:{bg:C.okBg,fg:C.ok}, bad:{bg:C.badBg,fg:C.bad} };
   const s = map[tone] || map.gold;
   return <span style={{ background:s.bg, color:s.fg, fontSize:11, fontWeight:700, letterSpacing:".04em", padding:"3px 9px", borderRadius:999, whiteSpace:"nowrap" }}>{children}</span>;
 }
 function Btn({ children, onClick, primary, wide, disabled }) {
   return (
     <button onClick={onClick} disabled={disabled} style={{
-      background:disabled?"#cfc8b8":primary?C.ink:"transparent", color:primary?"#fff":C.ink,
+      background:disabled?C.line:primary?C.panel:"transparent", color:primary?C.panelFg:C.ink,
       border:primary?"none":"1.5px solid "+C.ink, borderRadius:10, padding:wide?"14px 20px":"11px 18px",
       fontSize:15, fontWeight:700, cursor:disabled?"not-allowed":"pointer", width:wide?"100%":"auto",
       opacity:disabled?0.7:1,
@@ -211,16 +311,21 @@ function Btn({ children, onClick, primary, wide, disabled }) {
 function Chip({ children, active, onClick }) {
   return (
     <button onClick={onClick} style={{
-      background:active?C.ink:C.paper2, color:active?"#fff":C.ink2,
+      background:active?C.panel:C.paper2, color:active?C.panelFg:C.ink2,
       border:"1px solid "+(active?C.ink:C.line), borderRadius:999, padding:"7px 14px",
       fontSize:13, fontWeight:600, cursor:"pointer",
     }}>{children}</button>
   );
 }
-function Shell({ children }) {
-  return <div style={{ minHeight:"100vh", padding:"26px 16px 70px" }}>
+function Shell({ children, actionbar }) {
+  return <div className={actionbar?"has-actionbar":""}
+    style={{ minHeight:"100vh", padding:"var(--shell-top) var(--shell-x) 70px" }}>
     <div style={{ maxWidth:760, margin:"0 auto" }}>{children}</div>
   </div>;
+}
+/* 하단 고정 액션 바 */
+function ActionBar({ children }) {
+  return <div className="actionbar"><div className="actionbar-inner">{children}</div></div>;
 }
 function TopBar({ onHome, label }) {
   return <div style={{ display:"flex", alignItems:"center", gap:12, marginBottom:14 }}>
@@ -251,6 +356,38 @@ function App() {
   const [examLeft, setExamLeft] = useState(0);     // 남은 시간(초)
   const [examSheet, setExamSheet] = useState(false); // 답안 현황판 표시
   const [query, setQuery] = useState("");          // 검색어
+  const [guideOpen, setGuideOpen] = useState(Store.prefs().guideOpen);
+  const [memSort, setMemSort] = useState("default");
+  const [theme, setTheme] = useState(Store.prefs().theme);
+
+  /* 키보드 단축키 — 퀴즈: 1~5 선택 / Enter 확인·다음, 실전: 1~5 · ←→ 이동 · M 표시 */
+  React.useEffect(()=>{
+    function onKey(e){
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (e.target && e.target.tagName || "").toLowerCase();
+      if (tag==="input" || tag==="textarea") return;
+      const q = pool[idx];
+      if (view==="quiz" && q) {
+        const n = parseInt(e.key,10);
+        if (n>=1 && n<=q.choices.length && !revealed) { submitWith(n-1); e.preventDefault(); return; }
+        if ((e.key==="Enter" || e.key===" ") && revealed) { next(); e.preventDefault(); return; }
+      }
+      if (view==="exam" && q && !examSheet) {
+        const n = parseInt(e.key,10);
+        if (n>=1 && n<=q.choices.length) {
+          setExamAns(a=>{ const b=[...a]; b[idx] = (b[idx]===n-1 ? null : n-1); return b; });
+          e.preventDefault(); return;
+        }
+        if (e.key==="ArrowRight") { if (idx+1<pool.length) setIdx(idx+1); e.preventDefault(); return; }
+        if (e.key==="ArrowLeft")  { if (idx>0) setIdx(idx-1); e.preventDefault(); return; }
+        if (e.key==="m" || e.key==="M") {
+          setExamMarks(m=>{ const b=[...m]; b[idx]=!b[idx]; return b; }); e.preventDefault(); return;
+        }
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return ()=>window.removeEventListener("keydown", onKey);
+  }, [view, idx, picked, revealed, pool, examSheet]);
 
   React.useEffect(()=>{
     if (view!=="exam") return;
@@ -326,12 +463,14 @@ function App() {
   function openStudy(sid, uid) {
     setSubjectId(sid); setStudyUnit(uid || subjMeta(sid).unitIds[0]); setStudyTab("concept"); setView("study");
   }
-  function submit() {
-    if (picked===null) return;
+  /* 보기를 누르면 곧바로 채점합니다 (별도 '정답 확인' 단계 없음) */
+  function submitWith(choice) {
+    if (revealed || choice===null || choice===undefined) return;
     const q = pool[idx];
-    const correct = picked===q.answer;
+    const correct = choice===q.answer;
     Store.record(q, correct);
-    setAnswers(a=>[...a,{q,chosen:picked,correct}]);
+    setPicked(choice);
+    setAnswers(a=>[...a,{q,chosen:choice,correct}]);
     setRevealed(true);
   }
   function next() {
@@ -349,54 +488,90 @@ function App() {
   /* ---------- HOME (모드 선택) ---------- */
   if (view==="home") {
     const modes = [
-      { id:"studyPick", icon:"📖", t:"영역별 공부하기", d:"과목·세부교과목별 개념 카드, 플래시카드, 요약노트로 학습합니다.", tone:C.ink },
-      { id:"examPick", icon:"📝", t:"영역별 시험보기", d:"세부교과목 또는 과목 단위로 문제를 풀고 채점합니다.", tone:C.gold },
-      { id:"mockPick", icon:"🎓", t:"실전 모의고사", d:"실제 시험처럼 100문항을 과목①·② 배점 구성으로 한 번에 풉니다.", tone:C.bad },
-      { id:"memPick", icon:"🧠", t:"암기 마스터", d:"FATF 40권고·조직·과태료·CDD 금액 등 필수 암기 항목을 카드와 퀴즈로.", tone:C.gold },
-      { id:"randomPick", icon:"🎲", t:"랜덤 시험보기", d:"전 과목에서 원하는 문항 수만큼 무작위로 출제됩니다.", tone:C.ok },
-      { id:"progress", icon:"📊", t:"학습 현황", d:"누적 정답률·취약 주제를 확인하고, 틀린 문항만 모아 다시 풉니다.", tone:C.ink },
-      { id:"search", icon:"🔍", t:"검색", d:"문항·교재 표·암기 카드·연혁을 키워드로 찾습니다.", tone:C.gold },
+      { id:"studyPick", icon:"📖", t:"영역별 공부하기", d:"개념 카드 · 교재 표 · 플래시카드 · 요약노트", tone:C.ink },
+      { id:"examPick", icon:"📝", t:"영역별 시험보기", d:"세부교과목 또는 과목 단위로 풀고 채점", tone:C.gold },
+      { id:"mockPick", icon:"🎓", t:"실전 모의고사", d:"120분 타이머 · 100문항 · 일괄 채점", tone:C.bad },
+      { id:"memPick", icon:"🧠", t:"암기 마스터", d:"16개 주제 · 카드 53 · 퀴즈 402문항", tone:C.gold },
+      { id:"timeline", icon:"🕰️", t:"AML 연혁 학습·퀴즈", d:"63개 사건 시대순 학습 + 연혁 퀴즈 103문항", tone:C.ink },
+      { id:"randomPick", icon:"🎲", t:"랜덤 시험보기", d:"전 과목에서 원하는 문항 수만큼 무작위", tone:C.ok },
+      { id:"progress", icon:"📊", t:"학습 현황", d:"누적 정답률 · 취약 주제 · 응시 기록", tone:C.ink },
+      { id:"search", icon:"🔍", t:"검색", d:"문항 · 교재 표 · 암기 카드 · 연혁", tone:C.gold },
     ];
+    const sum = Store.summary();
+    const totalBank = QUESTIONS.length
+      + Object.values(window.TPAC_MEM_QUIZ||{}).reduce((a,b)=>a+b.length,0)
+      + (window.TPAC_AML_QUIZ||[]).length;
+    const acc = (sum.r+sum.w) ? Math.round(sum.r/(sum.r+sum.w)*100) : null;
+    const started = sum.seen > 0;
+    const themeCycle = ()=>{
+      const nx = theme==="auto" ? "light" : theme==="light" ? "dark" : "auto";
+      setTheme(nx); Store.setTheme(nx);
+    };
+    const themeLabel = theme==="auto" ? "🌗 자동" : theme==="light" ? "☀️ 밝게" : "🌙 어둡게";
+
     return <Shell>
-      <header style={{ marginBottom:24 }}>
-        <div style={{ display:"flex", gap:10, marginBottom:14 }}>
+      <header style={{ marginBottom:20 }}>
+        <div style={{ display:"flex", gap:8, marginBottom:14, alignItems:"center", flexWrap:"wrap" }}>
           <Pill tone="navy">한국금융연수원</Pill><Pill tone="gold">KoFIU 연계</Pill>
+          <button className="press" onClick={themeCycle} aria-label="화면 테마 전환" style={{
+            marginLeft:"auto", background:C.paper2, border:"1px solid "+C.line, borderRadius:999,
+            padding:"5px 12px", fontSize:12, fontWeight:700, color:C.ink2, cursor:"pointer" }}>{themeLabel}</button>
         </div>
-        <h1 className="serif" style={{ fontSize:38, lineHeight:1.1, color:C.ink, margin:"0 0 10px" }}>TPAC 학습·문제풀이</h1>
-        <p style={{ color:C.mute, fontSize:15, margin:0, maxWidth:580 }}>
-          자금세탁방지 업무능력 검정시험. 공부와 시험을 나눠 원하는 방식으로 학습하세요.
+        <h1 className="serif" style={{ fontSize:"var(--h1)", lineHeight:1.15, color:C.ink, margin:"0 0 10px", letterSpacing:"-.01em" }}>TPAC 학습·문제풀이</h1>
+        <p style={{ color:C.mute, fontSize:15, margin:0, maxWidth:580, lineHeight:1.6 }}>
+          자금세탁방지 업무능력 검정시험. 문항 {totalBank}개 · 교재 표 {Object.values(window.TPAC_TABLES||{}).reduce((a,b)=>a+b.length,0)}개 · 연혁 {(window.TPAC_AML_TIMELINE||[]).length}건.
         </p>
       </header>
 
-      <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(110px,1fr))", gap:1, background:C.line, border:"1px solid "+C.line, borderRadius:12, overflow:"hidden", marginBottom:24 }}>
-        {[["100문항","5지선다"],["1,000점","과목당 500점"],["120분","시험시간"],["600점+","합격·4등급"]].map(x=>
-          <div key={x[0]} style={{ background:C.paper2, padding:"15px 13px" }}>
-            <div className="serif" style={{ fontSize:21, color:C.ink, fontWeight:700 }}>{x[0]}</div>
-            <div style={{ fontSize:12, color:C.mute, marginTop:2 }}>{x[1]}</div>
-          </div>)}
-      </div>
+      {/* 내 학습 현황 요약 — 기록이 있으면 진행 상황, 없으면 시험 정보 */}
+      {started
+        ? <div className="card-hover" style={{ background:C.panel, borderRadius:"var(--radius)", padding:"18px 20px", marginBottom:14, color:C.panelFg }}>
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"baseline", marginBottom:12, gap:10, flexWrap:"wrap" }}>
+              <span style={{ fontSize:12.5, color:C.panelSub, fontWeight:700, letterSpacing:".04em" }}>내 학습 현황</span>
+              <span style={{ fontSize:12, color:C.panelBody }}>{sum.seen} / {totalBank} 문항 학습</span>
+            </div>
+            <div style={{ height:6, background:"rgba(255,255,255,.16)", borderRadius:999, marginBottom:14 }}>
+              <div style={{ height:"100%", width:Math.max(2,Math.round(sum.seen/totalBank*100))+"%", background:C.gold, borderRadius:999 }} />
+            </div>
+            <div style={{ display:"flex", gap:22, flexWrap:"wrap" }}>
+              <span><span className="serif" style={{ fontSize:23, fontWeight:700 }}>{acc}%</span>
+                <span style={{ fontSize:12, color:C.panelBody, marginLeft:5 }}>누적 정답률</span></span>
+              <span><span className="serif" style={{ fontSize:23, fontWeight:700, color:sum.weak?C.gold:C.panelFg }}>{sum.weak}</span>
+                <span style={{ fontSize:12, color:C.panelBody, marginLeft:5 }}>취약 문항</span></span>
+            </div>
+            <div style={{ display:"flex", gap:8, marginTop:16, flexWrap:"wrap" }}>
+              {sum.weak>0 && <button className="press" onClick={startWeakQuiz} style={{
+                background:C.gold, color:"#1a1405", border:"none", borderRadius:9, padding:"10px 16px",
+                fontSize:13.5, fontWeight:800, cursor:"pointer" }}>취약 문항 바로 풀기</button>}
+              <button className="press" onClick={()=>setView("progress")} style={{
+                background:"transparent", color:C.panelFg, border:"1px solid rgba(255,255,255,.35)",
+                borderRadius:9, padding:"10px 16px", fontSize:13.5, fontWeight:700, cursor:"pointer" }}>자세히 보기</button>
+            </div>
+          </div>
+        : <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(104px,1fr))", gap:1, background:C.line, border:"1px solid "+C.line, borderRadius:"var(--radius)", overflow:"hidden", marginBottom:14 }}>
+            {[["100문항","5지선다"],["1,000점","과목당 500점"],["120분","시험시간"],["600점+","합격·4등급"]].map(x=>
+              <div key={x[0]} style={{ background:C.paper2, padding:"15px 13px" }}>
+                <div className="serif" style={{ fontSize:20, color:C.ink, fontWeight:700 }}>{x[0]}</div>
+                <div style={{ fontSize:12, color:C.mute, marginTop:2 }}>{x[1]}</div>
+              </div>)}
+          </div>}
 
-      <div style={{ display:"flex", flexDirection:"column", gap:14 }}>
+      <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
         {modes.map(m=>
-          <button key={m.id} onClick={()=>setView(m.id)} style={{
+          <button key={m.id} className="card-hover press" onClick={()=>setView(m.id)} style={{
             textAlign:"left", background:C.paper2, border:"1px solid "+C.line, borderLeft:"4px solid "+m.tone,
-            borderRadius:12, padding:"20px 22px", cursor:"pointer", display:"flex", gap:16, alignItems:"center",
+            borderRadius:"var(--radius)", padding:"16px 18px", cursor:"pointer", display:"flex", gap:14, alignItems:"center", boxShadow:"var(--card-shadow)",
           }}>
-            <span style={{ fontSize:30, lineHeight:1 }}>{m.icon}</span>
-            <span style={{ flex:1 }}>
-              <span className="serif" style={{ display:"block", fontSize:21, color:C.ink, fontWeight:700, marginBottom:4 }}>{m.t}</span>
-              <span style={{ display:"block", fontSize:13.5, color:C.mute, lineHeight:1.5 }}>{m.d}</span>
+            <span style={{ fontSize:26, lineHeight:1 }}>{m.icon}</span>
+            <span style={{ flex:1, minWidth:0 }}>
+              <span className="serif" style={{ display:"block", fontSize:18, color:C.ink, fontWeight:700, marginBottom:3 }}>{m.t}</span>
+              <span style={{ display:"block", fontSize:13, color:C.mute, lineHeight:1.5 }}>{m.d}</span>
             </span>
-            <span style={{ color:m.tone, fontSize:22, fontWeight:700 }}>›</span>
+            <span style={{ color:m.tone, fontSize:19, fontWeight:700 }}>›</span>
           </button>)}
       </div>
-
-      <div style={{ marginTop:14 }}>
-        <Btn onClick={()=>{setAmlTab("learn");setView("timeline");}} wide>AML 연혁 학습·퀴즈</Btn>
-      </div>
-      <p style={{ color:C.mute, fontSize:12, lineHeight:1.6, marginTop:24, textAlign:"center" }}>
-        학습 콘텐츠·문제는 한국금융연수원 TPAC 교재(정정증보판, 2026.4 기준)를 바탕으로 재구성한 자가학습 자료입니다.
-        법령 수치·기준은 개정될 수 있으니 실제 응시 전 최신 공식 교재·법령으로 확인하세요.
+      <p style={{ color:C.mute, fontSize:11.5, marginTop:22, lineHeight:1.7 }}>
+        학습 기록은 이 브라우저에만 저장됩니다. 문제풀이 중 <kbd>1</kbd>~<kbd>5</kbd>로 보기를 누르면 바로 채점되고, <kbd>Enter</kbd>로 다음 문항으로 넘어갑니다.
       </p>
     </Shell>;
   }
@@ -405,7 +580,7 @@ function App() {
   if (view==="studyPick") {
     return <Shell>
       <TopBar onHome={()=>setView("home")} label="영역별 공부하기" />
-      <h2 className="serif" style={{ fontSize:25, color:C.ink, margin:"6px 0 6px" }}>공부할 영역을 고르세요</h2>
+      <h2 className="serif" style={{ fontSize:"var(--h2)", color:C.ink, margin:"6px 0 6px" }}>공부할 영역을 고르세요</h2>
       <p style={{ color:C.mute, fontSize:13.5, marginTop:0, marginBottom:20 }}>개념 카드 · 플래시카드 · 요약노트로 학습합니다.</p>
       {SUBJECTS.map(s=>
         <div key={s.id} style={{ marginBottom:22 }}>
@@ -433,28 +608,31 @@ function App() {
   if (view==="examPick") {
     return <Shell>
       <TopBar onHome={()=>setView("home")} label="영역별 시험보기" />
-      <h2 className="serif" style={{ fontSize:25, color:C.ink, margin:"6px 0 6px" }}>시험 볼 영역을 고르세요</h2>
-      <p style={{ color:C.mute, fontSize:13.5, marginTop:0, marginBottom:20 }}>선택한 영역의 문제가 순서 섞여 출제됩니다.</p>
+      <h2 className="serif" style={{ fontSize:"var(--h2)", color:C.ink, margin:"6px 0 6px" }}>시험 볼 영역을 고르세요</h2>
+      <p style={{ color:C.mute, fontSize:13.5, marginTop:0, marginBottom:20, lineHeight:1.6 }}>
+        선택한 영역의 문제가 순서 섞여 출제됩니다.{Store.prefs().weak?" 취약 문항이 앞쪽에 배치됩니다.":""}
+      </p>
       {SUBJECTS.map(s=>{
         const qcount = QUESTIONS.filter(q=>q.subject===s.id).length;
         return <div key={s.id} style={{ marginBottom:22 }}>
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
             <div style={{ fontSize:12, fontWeight:800, color:C.gold, letterSpacing:".08em" }}>{s.no} · {s.title} · {s.points}점</div>
-            <button onClick={()=>startQuiz(q=>q.subject===s.id, {type:"subject", id:s.id})} style={{
-              background:C.ink, color:"#fff", border:"none", borderRadius:8, padding:"6px 14px", fontSize:12.5, fontWeight:700, cursor:"pointer", whiteSpace:"nowrap",
+            <button className="press" onClick={()=>startQuiz(q=>q.subject===s.id, {type:"subject", id:s.id})} style={{
+              background:C.panel, color:C.panelFg, border:"none", borderRadius:8, padding:"6px 14px", fontSize:12.5, fontWeight:700, cursor:"pointer", whiteSpace:"nowrap",
             }}>과목 전체 {qcount}문항</button>
           </div>
           <div style={{ display:"flex", flexDirection:"column", gap:1, background:C.line, border:"1px solid "+C.line, borderRadius:10, overflow:"hidden" }}>
             {s.unitIds.map(uid=>{
               const u = unitMeta(uid);
               const cnt = QUESTIONS.filter(q=>UNITS[q.unit]===u).length;
-              return <button key={uid} disabled={cnt===0} onClick={()=>startQuiz(q=>UNITS[q.unit]===u, {type:"unit", unit:u})} style={{
+              return <button key={uid} className="press" disabled={cnt===0} onClick={()=>startQuiz(q=>UNITS[q.unit]===u, {type:"unit", unit:u})} style={{
                 textAlign:"left", background:C.paper2, border:"none", padding:"14px 16px", cursor:cnt?"pointer":"not-allowed",
                 display:"flex", justifyContent:"space-between", alignItems:"center", gap:10, opacity:cnt?1:0.5,
               }}>
-                <span>
+                <span style={{ minWidth:0 }}>
                   <span style={{ display:"block", color:C.ink, fontWeight:600, fontSize:15 }}>{u.label}</span>
                   <span style={{ display:"block", color:C.mute, fontSize:12, marginTop:2 }}>{u.q}문항 · {u.pts}점 · 수록 {cnt}문제</span>
+                  {cnt>0 && <span style={{ display:"block", marginTop:5 }}><StatBadge st={statsOf(QUESTIONS.filter(q=>UNITS[q.unit]===u))} /></span>}
                 </span>
                 <span style={{ color:C.gold, fontSize:13, fontWeight:700, whiteSpace:"nowrap" }}>{cnt?"풀기 ›":"준비중"}</span>
               </button>;
@@ -479,11 +657,11 @@ function App() {
     }
     return <Shell>
       <TopBar onHome={()=>setView("home")} label="실전 모의고사" />
-      <h2 className="serif" style={{ fontSize:25, color:C.ink, margin:"6px 0 6px" }}>실전 모의고사</h2>
+      <h2 className="serif" style={{ fontSize:"var(--h2)", color:C.ink, margin:"6px 0 6px" }}>실전 모의고사</h2>
       <p style={{ color:C.mute, fontSize:13.5, marginTop:0, marginBottom:20 }}>
         실제 시험은 120분 · 100문항 · 1,000점입니다. 실전과 같이 <b>타이머가 돌아가고, 모두 푼 뒤 한 번에 채점</b>합니다.
       </p>
-      <div style={{ background:C.ink, borderRadius:12, padding:"18px 20px", color:"#fff", marginBottom:18 }}>
+      <div style={{ background:C.panel, borderRadius:12, padding:"18px 20px", color:C.panelFg, marginBottom:18 }}>
         <div style={{ display:"flex", justifyContent:"space-between", fontSize:14, marginBottom:8 }}>
           <span>과목① 자금세탁방지 제도</span><span style={{ color:C.goldSoft, fontWeight:700 }}>{sysN}문항</span>
         </div>
@@ -521,13 +699,13 @@ function App() {
     }
     return <Shell>
       <TopBar onHome={()=>setView("home")} label="랜덤 시험보기" />
-      <h2 className="serif" style={{ fontSize:25, color:C.ink, margin:"6px 0 6px" }}>몇 문항을 풀까요?</h2>
+      <h2 className="serif" style={{ fontSize:"var(--h2)", color:C.ink, margin:"6px 0 6px" }}>몇 문항을 풀까요?</h2>
       <p style={{ color:C.mute, fontSize:13.5, marginTop:0, marginBottom:20 }}>전 과목({total}문제)에서 무작위로 출제됩니다.</p>
       <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
         {opts.map(n=>
-          <button key={n} onClick={()=>randomExam(n)} style={{
+          <button key={n} className="card-hover press" onClick={()=>randomExam(n)} style={{
             textAlign:"left", background:C.paper2, border:"1px solid "+C.line, borderLeft:"4px solid "+C.ok,
-            borderRadius:12, padding:"18px 22px", cursor:"pointer", display:"flex", justifyContent:"space-between", alignItems:"center",
+            borderRadius:"var(--radius)", padding:"17px 20px", cursor:"pointer", display:"flex", justifyContent:"space-between", alignItems:"center",
           }}>
             <span className="serif" style={{ fontSize:20, color:C.ink, fontWeight:700 }}>
               {n===total ? "전체 "+n+"문항" : n+"문항"}
@@ -561,17 +739,17 @@ function App() {
         응답 {answered} · 미응답 {pool.length-answered} · 나중에 다시 {marked}. 번호를 누르면 그 문항으로 이동합니다.
       </p>
       <div style={{ display:"flex", gap:14, flexWrap:"wrap", marginBottom:14, fontSize:12, color:C.mute }}>
-        <span><span style={{ display:"inline-block", width:11, height:11, background:C.ink, borderRadius:3, marginRight:5, verticalAlign:"-1px" }} />응답</span>
+        <span><span style={{ display:"inline-block", width:11, height:11, background:C.panel, borderRadius:3, marginRight:5, verticalAlign:"-1px" }} />응답</span>
         <span><span style={{ display:"inline-block", width:11, height:11, background:C.paper2, border:"1px solid "+C.line, borderRadius:3, marginRight:5, verticalAlign:"-1px" }} />미응답</span>
         <span><span style={{ display:"inline-block", width:11, height:11, background:C.gold, borderRadius:3, marginRight:5, verticalAlign:"-1px" }} />나중에 다시</span>
       </div>
       <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(46px, 1fr))", gap:7, marginBottom:22 }}>
         {pool.map((_,i)=>{
           const done = examAns[i]!==null, mk = examMarks[i];
-          return <button key={i} onClick={()=>goTo(i)} style={{
-            background: mk?C.gold : done?C.ink : C.paper2,
-            color: (mk||done)?"#fff":C.ink2,
-            border:"1px solid "+(mk?C.gold:done?C.ink:C.line), borderRadius:7,
+          return <button key={i} className="press" onClick={()=>goTo(i)} style={{
+            background: mk?C.gold : done?C.panel : C.paper2,
+            color: (mk||done)?C.panelFg:C.ink2,
+            border:"1px solid "+(mk?C.gold:done?C.panel:C.line), borderRadius:7,
             padding:"9px 0", fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"inherit",
           }}>{i+1}</button>;
         })}
@@ -582,32 +760,32 @@ function App() {
       </div>
     </Shell>;
 
-    return <Shell>
-      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:10, marginBottom:12 }}>
-        <span style={{ fontSize:13, color:C.mute, fontWeight:600 }}>실전 모의고사</span>
-        <span style={{ fontFamily:"monospace", fontSize:20, fontWeight:800, color:low?C.bad:C.ink,
-          background:low?C.badBg:C.paper2, border:"1px solid "+(low?C.bad:C.line), borderRadius:8, padding:"4px 12px" }}>
-          {fmtTime(examLeft)}
-        </span>
-      </div>
-      <div style={{ margin:"0 0 16px" }}>
-        <div style={{ display:"flex", justifyContent:"space-between", fontSize:12.5, color:C.mute, marginBottom:6 }}>
-          <span>{idx+1} / {pool.length}</span>
-          <span>응답 {answered} · 표시 {marked}</span>
+    return <Shell actionbar>
+      <div className="stickybar">
+        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:10, marginBottom:7 }}>
+          <span style={{ fontSize:12.5, color:C.mute }}>
+            <b style={{ color:C.ink }}>{idx+1}</b> / {pool.length}
+            <span style={{ marginLeft:10 }}>응답 {answered} · 표시 {marked}</span>
+          </span>
+          <span style={{ fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace", fontSize:19, fontWeight:800,
+            color:low?C.bad:C.ink, background:low?C.badBg:"transparent",
+            border:"1px solid "+(low?C.bad:C.line), borderRadius:8, padding:"2px 11px" }}>
+            {fmtTime(examLeft)}
+          </span>
         </div>
-        <div style={{ height:6, background:C.line, borderRadius:999 }}><div style={{ height:"100%", width:prog+"%", background:C.ink, borderRadius:999, transition:"width .3s" }} /></div>
+        <div style={{ height:5, background:C.line, borderRadius:999 }}><div style={{ height:"100%", width:prog+"%", background:C.panel, borderRadius:999, transition:"width .3s" }} /></div>
       </div>
-      <div style={{ display:"flex", gap:8, marginBottom:12, flexWrap:"wrap", alignItems:"center" }}>
+      <div style={{ display:"flex", gap:8, margin:"16px 0 12px", flexWrap:"wrap", alignItems:"center" }}>
         {unitMeta(q.unit) && <><Pill tone="navy">{unitMeta(q.unit).subjectNo}</Pill><Pill tone="gold">{unitMeta(q.unit).label}</Pill></>}
-        {isNegative(q) && <span style={{ fontSize:11, fontWeight:800, color:"#fff", background:C.bad, padding:"3px 9px", borderRadius:999 }}>옳지 않은 것 찾기</span>}
+        {isNegative(q) && <span style={{ fontSize:11, fontWeight:800, color:C.panelFg, background:C.bad, padding:"3px 9px", borderRadius:999 }}>옳지 않은 것 찾기</span>}
         {examMarks[idx] && <span style={{ fontSize:11, fontWeight:800, color:C.ink, background:C.goldSoft, padding:"3px 9px", borderRadius:999 }}>나중에 다시</span>}
       </div>
-      <p className="serif fade" key={idx} style={{ fontSize:19, color:C.ink, lineHeight:1.5, margin:"0 0 20px" }}>{q.q}</p>
+      <p className="serif fade" key={idx} style={{ fontSize:"var(--qtext)", color:C.ink, lineHeight:1.55, margin:"0 0 20px" }}>{q.q}</p>
       <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
         {q.choices.map((c,i)=>{
           const isP = examAns[idx]===i;
-          return <button key={i} onClick={()=>setAns(isP?null:i)} style={{
-            textAlign:"left", background:isP?"#fff":C.paper2, border:"1.5px solid "+(isP?C.gold:C.line), borderRadius:10,
+          return <button key={i} className="press" onClick={()=>setAns(isP?null:i)} style={{
+            textAlign:"left", background:C.paper2, border:"1.5px solid "+(isP?C.gold:C.line), borderRadius:10,
             padding:"13px 16px", cursor:"pointer", color:C.ink, fontSize:15, display:"flex", gap:12,
             alignItems:"flex-start", lineHeight:1.5, boxShadow:isP?"0 0 0 3px "+C.goldSoft:"none",
           }}>
@@ -616,16 +794,19 @@ function App() {
           </button>;
         })}
       </div>
-      <div style={{ display:"flex", gap:8, marginTop:20, flexWrap:"wrap" }}>
-        <Btn onClick={()=>setIdx(Math.max(0, idx-1))} disabled={idx===0}>← 이전</Btn>
-        <Btn onClick={toggleMark}>{examMarks[idx]?"표시 해제":"나중에 다시"}</Btn>
-        {idx+1<pool.length
-          ? <Btn onClick={()=>setIdx(idx+1)} primary>다음 →</Btn>
-          : <Btn onClick={gradeExam} primary>제출하고 채점</Btn>}
-      </div>
-      <div style={{ marginTop:12, display:"flex", gap:8, flexWrap:"wrap" }}>
+      <div style={{ marginTop:18 }}>
         <Btn onClick={()=>setExamSheet(true)}>답안 현황판 ({answered}/{pool.length})</Btn>
       </div>
+      <p style={{ color:C.mute, fontSize:12, marginTop:14, lineHeight:1.8 }}>
+        키보드 — <kbd>1</kbd>~<kbd>5</kbd> 보기 선택 · <kbd>←</kbd> <kbd>→</kbd> 이동 · <kbd>M</kbd> 나중에 다시
+      </p>
+      <ActionBar>
+        <Btn onClick={()=>setIdx(Math.max(0, idx-1))} disabled={idx===0}>←</Btn>
+        <Btn onClick={toggleMark}>{examMarks[idx]?"표시 해제":"나중에"}</Btn>
+        {idx+1<pool.length
+          ? <Btn onClick={()=>setIdx(idx+1)} primary wide>다음 →</Btn>
+          : <Btn onClick={gradeExam} primary wide>제출하고 채점</Btn>}
+      </ActionBar>
     </Shell>;
   }
 
@@ -659,7 +840,7 @@ function App() {
 
     return <Shell>
       <TopBar onHome={()=>setView("home")} label="학습 현황" />
-      <h2 className="serif" style={{ fontSize:25, color:C.ink, margin:"6px 0 6px" }}>학습 현황</h2>
+      <h2 className="serif" style={{ fontSize:"var(--h2)", color:C.ink, margin:"6px 0 6px" }}>학습 현황</h2>
       {!canSave && <div style={{ background:C.badBg, border:"1px solid "+C.bad, borderRadius:8, padding:"12px 15px", fontSize:13, color:C.ink2, lineHeight:1.6, marginBottom:16 }}>
         이 환경에서는 브라우저 저장소를 쓸 수 없어 기록이 남지 않습니다. GitHub Pages 등 웹 주소로 접속하면 정상 저장됩니다.
       </div>}
@@ -667,7 +848,7 @@ function App() {
         {[["학습한 문항", sum.seen+" / "+totalBank],
           ["누적 정답률", (sum.r+sum.w)?Math.round(sum.r/(sum.r+sum.w)*100)+"%":"—"],
           ["취약 문항", weakCount+"개"]].map(([k,v])=>
-          <div key={k} style={{ background:C.ink, borderRadius:12, padding:"16px 18px", color:"#fff" }}>
+          <div key={k} style={{ background:C.panel, borderRadius:12, padding:"16px 18px", color:C.panelFg }}>
             <div style={{ fontSize:12, color:C.goldSoft, marginBottom:6 }}>{k}</div>
             <div className="serif" style={{ fontSize:24, fontWeight:700 }}>{v}</div>
           </div>)}
@@ -722,6 +903,11 @@ function App() {
         </div>
       </>}
 
+      <h3 className="serif" style={{ color:C.ink, fontSize:18, margin:"0 0 10px" }}>화면</h3>
+      <div style={{ display:"flex", gap:7, flexWrap:"wrap", marginBottom:22 }}>
+        {[["auto","🌗 자동"],["light","☀️ 밝게"],["dark","🌙 어둡게"]].map(([v,l])=>
+          <Chip key={v} active={theme===v} onClick={()=>{ setTheme(v); Store.setTheme(v); }}>{l}</Chip>)}
+      </div>
       <Btn onClick={()=>{ if (confirm("학습 기록을 모두 지웁니다. 계속할까요?")) { Store.reset(); setView("home"); } }}>기록 초기화</Btn>
     </Shell>;
   }
@@ -760,7 +946,7 @@ function App() {
 
     return <Shell>
       <TopBar onHome={()=>setView("home")} label="검색" />
-      <h2 className="serif" style={{ fontSize:25, color:C.ink, margin:"6px 0 12px" }}>무엇을 찾을까요?</h2>
+      <h2 className="serif" style={{ fontSize:"var(--h2)", color:C.ink, margin:"6px 0 12px" }}>무엇을 찾을까요?</h2>
       <input value={query} onChange={e=>setQuery(e.target.value)} placeholder="예: 실소유자 · 1718 · 과태료 · 트래블룰 · 100만원"
         style={{ width:"100%", boxSizing:"border-box", padding:"14px 16px", fontSize:16, fontFamily:"inherit",
           border:"1.5px solid "+C.line, borderRadius:10, background:C.paper2, color:C.ink, outline:"none" }} />
@@ -835,7 +1021,7 @@ function App() {
     const u = unitMeta(studyUnit);
     return <Shell>
       <TopBar onHome={()=>setView("studyPick")} label="영역별 공부하기" />
-      <h2 className="serif" style={{ fontSize:25, color:C.ink, margin:"6px 0 12px" }}>{s.title}</h2>
+      <h2 className="serif" style={{ fontSize:"var(--h2)", color:C.ink, margin:"6px 0 12px" }}>{s.title}</h2>
 
       <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginBottom:16 }}>
         {s.unitIds.map(uid=>{
@@ -885,32 +1071,32 @@ function App() {
       : scope.type==="weak" ? "취약 문항 "+scope.n+"문항"
       : scope.type==="subject" ? subjMeta(scope.id).no+" 시험"
       : scope.unit.label+" 시험";
-    return <Shell>
+    return <Shell actionbar>
       <TopBar onHome={()=>setView(isAml?"timeline":isMem?"memTopic":"home")} label={label} />
-      <div style={{ margin:"6px 0 16px" }}>
+      <div className="stickybar">
         <div style={{ display:"flex", justifyContent:"space-between", fontSize:12.5, color:C.mute, marginBottom:6 }}>
-          <span>{idx+1} / {pool.length}</span>
-          <span>정답 {answers.filter(a=>a.correct).length} · 오답 {answers.filter(a=>!a.correct).length}</span>
+          <span style={{ fontWeight:700, color:C.ink }}>{idx+1} <span style={{ color:C.mute, fontWeight:400 }}>/ {pool.length}</span></span>
+          <span>✓ {answers.filter(a=>a.correct).length} · ✗ {answers.filter(a=>!a.correct).length}</span>
         </div>
-        <div style={{ height:6, background:C.line, borderRadius:999 }}><div style={{ height:"100%", width:prog+"%", background:C.gold, borderRadius:999, transition:"width .3s" }} /></div>
+        <div style={{ height:5, background:C.line, borderRadius:999 }}><div style={{ height:"100%", width:prog+"%", background:C.gold, borderRadius:999, transition:"width .3s" }} /></div>
       </div>
-      <div style={{ display:"flex", gap:8, marginBottom:12, flexWrap:"wrap", alignItems:"center" }}>
+      <div style={{ display:"flex", gap:8, margin:"16px 0 12px", flexWrap:"wrap", alignItems:"center" }}>
         {isAml || q.unit==="timeline" ? <Pill tone="navy">AML 연혁</Pill>
           : isMem ? <Pill tone="navy">{memLabel}</Pill>
           : u ? <><Pill tone="navy">{u.subjectNo}</Pill><Pill tone="gold">{u.label}</Pill></>
           : topicOf(q.unit) ? <Pill tone="navy">{topicOf(q.unit).label}</Pill>
           : null}
         <span style={{ fontSize:12, color:C.mute }}>{q.chapter}</span>
-        {isNegative(q) && <span style={{ fontSize:11, fontWeight:800, color:"#fff", background:C.bad, padding:"3px 9px", borderRadius:999 }}>옳지 않은 것 찾기</span>}
+        {isNegative(q) && <span style={{ fontSize:11, fontWeight:800, color:C.panelFg, background:C.bad, padding:"3px 9px", borderRadius:999 }}>옳지 않은 것 찾기</span>}
       </div>
-      <p className="serif fade" key={q._i} style={{ fontSize:19, color:C.ink, lineHeight:1.5, margin:"0 0 20px" }}>{q.q}</p>
+      <p className="serif fade" key={q._i} style={{ fontSize:"var(--qtext)", color:C.ink, lineHeight:1.55, margin:"0 0 20px" }}>{q.q}</p>
       <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
         {q.choices.map((c,i)=>{
           const isP = picked===i, isA = i===q.answer;
           const neg = isNegative(q);
           let bg=C.paper2, bd=C.line;
           if (revealed) { if(isA){bg=C.okBg;bd=C.ok;} else if(isP){bg=C.badBg;bd=C.bad;} }
-          else if (isP) { bg="#fff"; bd=C.gold; }
+          else if (isP) { bg=C.paper2; bd=C.gold; }
           // 부정형: 정답(=틀린 진술)은 ✗, 나머지는 ✓ / 긍정형: 정답은 ✓
           let tag=null;
           if (revealed) {
@@ -920,7 +1106,7 @@ function App() {
               tag = {t:"✓ 정답", c:C.ok};
             }
           }
-          return <button key={i} disabled={revealed} onClick={()=>setPicked(i)} style={{
+          return <button key={i} className="press" disabled={revealed} onClick={()=>submitWith(i)} style={{
             textAlign:"left", background:bg, border:"1.5px solid "+bd, borderRadius:10, padding:"13px 16px",
             cursor:revealed?"default":"pointer", color:C.ink, fontSize:15, display:"flex", gap:12, alignItems:"flex-start",
             lineHeight:1.5, boxShadow:(isP&&!revealed)?"0 0 0 3px "+C.goldSoft:"none",
@@ -948,21 +1134,30 @@ function App() {
         const key = isAml ? "timeline" : isMem ? scope.topic : guideKeyFor(q);
         const g = G[key] || G[q.unit];
         if (!g) return null;
-        return <div className="fade" style={{ marginTop:12, background:C.ink, borderRadius:10, padding:"15px 18px" }}>
-          <div style={{ display:"flex", alignItems:"center", gap:7, marginBottom:8 }}>
+        return <div className="fade" style={{ marginTop:12, background:C.panel, borderRadius:10, padding:"14px 18px" }}>
+          <button onClick={()=>{ const v=!guideOpen; setGuideOpen(v); Store.setGuideOpen(v); }}
+            aria-expanded={guideOpen}
+            style={{ display:"flex", alignItems:"center", gap:8, width:"100%", background:"transparent",
+              border:"none", padding:0, cursor:"pointer", textAlign:"left" }}>
             <span style={{ fontSize:15 }}>💡</span>
-            <span style={{ color:C.goldSoft, fontSize:13.5, fontWeight:800 }}>{g.title}</span>
-          </div>
-          <div style={{ color:"#dbe3ee", fontSize:13, lineHeight:1.7, marginBottom:g.tips&&g.tips.length?10:0 }}>{g.body}</div>
-          {g.tips && g.tips.length>0 && <ul style={{ margin:0, paddingLeft:18, color:C.goldSoft, fontSize:12.5, lineHeight:1.7 }}>
-            {g.tips.map((t,i)=><li key={i}>{t}</li>)}
-          </ul>}
+            <span style={{ color:C.panelSub, fontSize:13.5, fontWeight:800, flex:1 }}>{g.title}</span>
+            <span style={{ color:C.panelSub, fontSize:12, fontWeight:700 }}>{guideOpen?"접기 ▲":"펼치기 ▼"}</span>
+          </button>
+          {guideOpen && <div className="fade" style={{ marginTop:9 }}>
+            <div style={{ color:C.panelBody, fontSize:13, lineHeight:1.75, marginBottom:g.tips&&g.tips.length?10:0 }}>{g.body}</div>
+            {g.tips && g.tips.length>0 && <ul style={{ margin:0, paddingLeft:18, color:C.panelSub, fontSize:12.5, lineHeight:1.75 }}>
+              {g.tips.map((t,i)=><li key={i}>{t}</li>)}
+            </ul>}
+          </div>}
         </div>;
       })()}
-      <div style={{ marginTop:22 }}>
-        {!revealed ? <Btn onClick={submit} primary wide disabled={picked===null}>정답 확인</Btn>
-                   : <Btn onClick={next} primary wide>{idx+1>=pool.length?"결과 보기":"다음 문제"}</Btn>}
-      </div>
+      <ActionBar>
+        {!revealed
+          ? <div style={{ flex:1, textAlign:"center", color:C.mute, fontSize:13.5, fontWeight:600, padding:"14px 0" }}>
+              보기를 누르면 바로 채점됩니다 <span style={{ marginLeft:6 }}><kbd>1</kbd>~<kbd>5</kbd></span>
+            </div>
+          : <Btn onClick={next} primary wide>{idx+1>=pool.length?"결과 보기":"다음 문제 (Enter)"}</Btn>}
+      </ActionBar>
     </Shell>;
   }
 
@@ -980,12 +1175,12 @@ function App() {
     answers.forEach(a=>{ const k=a.q.unit; byUnit[k]=byUnit[k]||{c:0,t:0}; byUnit[k].t++; if(a.correct)byUnit[k].c++; });
     return <Shell>
       <TopBar onHome={()=>setView("home")} label="결과" />
-      <div style={{ textAlign:"center", background:C.ink, borderRadius:16, padding:"32px 22px", color:"#fff", margin:"8px 0 22px" }}>
+      <div style={{ textAlign:"center", background:C.panel, borderRadius:16, padding:"32px 22px", color:C.panelFg, margin:"8px 0 22px" }}>
         <div style={{ fontSize:13, letterSpacing:".1em", color:C.goldSoft, marginBottom:8 }}>환산점수 (1,000점 기준)</div>
         <div className="serif" style={{ fontSize:52, fontWeight:700, lineHeight:1 }}>{scaled}<span style={{ fontSize:21, color:C.goldSoft }}> / 1000</span></div>
         <div style={{ marginTop:14, display:"inline-flex", gap:8, alignItems:"center", flexWrap:"wrap", justifyContent:"center" }}>
-          <span style={{ background:pass?C.gold:C.bad, color:"#fff", fontWeight:800, padding:"6px 16px", borderRadius:999, fontSize:15 }}>{pass?"합격 · "+grade+"등급":"불합격"}</span>
-          <span style={{ color:"#c9d3df", fontSize:14 }}>{score}/{total} ({pct}%)</span>
+          <span style={{ background:pass?C.gold:C.bad, color:C.panelFg, fontWeight:800, padding:"6px 16px", borderRadius:999, fontSize:15 }}>{pass?"합격 · "+grade+"등급":"불합격"}</span>
+          <span style={{ color:C.panelBody, fontSize:14 }}>{score}/{total} ({pct}%)</span>
           {skipped>0 && <span style={{ color:C.goldSoft, fontSize:13 }}>미응답 {skipped}</span>}
         </div>
       </div>
@@ -1043,7 +1238,7 @@ function App() {
     const yearNum = (y)=>parseInt(String(y).slice(0,4),10);
     return <Shell>
       <TopBar onHome={()=>setView("home")} label="AML 연혁 학습·퀴즈" />
-      <h2 className="serif" style={{ fontSize:24, color:C.ink, margin:"6px 0 4px" }}>AML/CFT 연혁</h2>
+      <h2 className="serif" style={{ fontSize:"var(--h2)", color:C.ink, margin:"6px 0 4px" }}>AML/CFT 연혁</h2>
       <p style={{ color:C.mute, fontSize:13, marginTop:0, marginBottom:16 }}>시대 흐름을 따라 공부하고, 연혁 퀴즈로 점검하세요.</p>
 
       <div style={{ display:"flex", gap:8, marginBottom:18, borderBottom:"1px solid "+C.line }}>
@@ -1076,9 +1271,9 @@ function App() {
         {TIPS.length>0 && <div style={{ marginTop:8 }}>
           <h3 className="serif" style={{ fontSize:18, color:C.ink, margin:"0 0 12px" }}>핵심 암기 포인트</h3>
           <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
-            {TIPS.map((sec,i)=><div key={i} style={{ background:C.ink, borderRadius:12, padding:"15px 18px" }}>
-              <div style={{ color:C.goldSoft, fontSize:13.5, fontWeight:800, marginBottom:9 }}>{sec.h}</div>
-              <ul style={{ margin:0, paddingLeft:18, color:"#dbe3ee", fontSize:13, lineHeight:1.75 }}>
+            {TIPS.map((sec,i)=><div key={i} style={{ background:C.panel, borderRadius:12, padding:"15px 18px" }}>
+              <div style={{ color:C.panelSub, fontSize:13.5, fontWeight:800, marginBottom:9 }}>{sec.h}</div>
+              <ul style={{ margin:0, paddingLeft:18, color:C.panelBody, fontSize:13, lineHeight:1.75 }}>
                 {sec.items.map((it,j)=><li key={j}>{it}</li>)}
               </ul>
             </div>)}
@@ -1091,12 +1286,12 @@ function App() {
       </div>}
 
       {amlTab==="quiz" && <div className="fade" style={{ textAlign:"center", padding:"20px 0" }}>
-        <div style={{ background:C.ink, borderRadius:14, padding:"26px 22px", color:"#fff", marginBottom:18 }}>
+        <div style={{ background:C.panel, borderRadius:14, padding:"26px 22px", color:C.panelFg, marginBottom:18 }}>
           <div className="serif" style={{ fontSize:32, fontWeight:700 }}>{quizCount}문항 전체</div>
           <div style={{ color:C.goldSoft, fontSize:13, marginTop:6 }}>AML 연혁 전체 · 매번 전량 랜덤 출제</div>
         </div>
         <p style={{ color:C.mute, fontSize:13, marginBottom:18, lineHeight:1.6 }}>
-          연혁 모든 문항(연도·사건·순서·짝짓기)이 매번 다른 순서로 나옵니다. 정답 확인 후 해설·가이드를 볼 수 있어요.
+          연혁 모든 문항(연도·사건·순서·짝짓기)이 매번 다른 순서로 나옵니다. 보기를 누르면 바로 채점되고 해설·가이드가 이어집니다.
         </p>
         <Btn onClick={startAmlQuiz} primary wide>전체 퀴즈 시작 ({quizCount}문항)</Btn>
       </div>}
@@ -1108,24 +1303,39 @@ function App() {
     const topics = window.TPAC_MEM_TOPICS || [];
     return <Shell>
       <TopBar onHome={()=>setView("home")} label="암기 마스터" />
-      <h2 className="serif" style={{ fontSize:25, color:C.ink, margin:"6px 0 6px" }}>무엇을 외울까요?</h2>
-      <p style={{ color:C.mute, fontSize:13.5, marginTop:0, marginBottom:20 }}>주제별 암기 카드로 익히고, 전용 퀴즈로 점검하세요.</p>
-      <div style={{ display:"flex", flexDirection:"column", gap:14 }}>
-        {topics.map(t=>{
-          const qn = (window.TPAC_MEM_QUIZ && window.TPAC_MEM_QUIZ[t.id] || []).length;
-          return <button key={t.id} onClick={()=>{setMemTopic(t.id);setMemTab("learn");setView("memTopic");}} style={{
-            textAlign:"left", background:C.paper2, border:"1px solid "+C.line, borderLeft:"4px solid "+C.gold,
-            borderRadius:12, padding:"18px 20px", cursor:"pointer", display:"flex", gap:14, alignItems:"center",
-          }}>
-            <span style={{ fontSize:26 }}>{t.icon}</span>
-            <span style={{ flex:1 }}>
-              <span className="serif" style={{ display:"block", fontSize:19, color:C.ink, fontWeight:700, marginBottom:3 }}>{t.label}</span>
-              <span style={{ display:"block", fontSize:12.5, color:C.mute, lineHeight:1.5 }}>{t.desc}</span>
-              <span style={{ display:"block", fontSize:12, color:C.gold, fontWeight:700, marginTop:5 }}>카드 {t.cards.length} · 퀴즈 {qn}문항</span>
-            </span>
-            <span style={{ color:C.gold, fontSize:20, fontWeight:700 }}>›</span>
-          </button>;
-        })}
+      <h2 className="serif" style={{ fontSize:"var(--h2)", color:C.ink, margin:"6px 0 6px" }}>무엇을 외울까요?</h2>
+      <p style={{ color:C.mute, fontSize:13.5, marginTop:0, marginBottom:8 }}>주제별 암기 카드로 익히고, 전용 퀴즈로 점검하세요.</p>
+      <div style={{ display:"flex", gap:7, marginBottom:18, flexWrap:"wrap" }}>
+        <Chip active={memSort==="default"} onClick={()=>setMemSort("default")}>기본 순</Chip>
+        <Chip active={memSort==="weak"} onClick={()=>setMemSort("weak")}>취약 주제 먼저</Chip>
+      </div>
+      <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
+        {(()=>{
+          const rows = topics.map(t=>({
+            t, qn:(window.TPAC_MEM_QUIZ && window.TPAC_MEM_QUIZ[t.id] || []).length,
+            st: statsOf(window.TPAC_MEM_QUIZ && window.TPAC_MEM_QUIZ[t.id] || []),
+          }));
+          if (memSort==="weak") rows.sort((a,b)=>{
+            const ra = a.st.seen ? a.st.rate : 101, rb = b.st.seen ? b.st.rate : 101;
+            return ra-rb || b.st.weak-a.st.weak;
+          });
+          return rows.map(({t,qn,st})=>
+            <button key={t.id} className="card-hover press" onClick={()=>{setMemTopic(t.id);setMemTab("learn");setView("memTopic");}} style={{
+              textAlign:"left", background:C.paper2, border:"1px solid "+C.line, borderLeft:"4px solid "+C.gold,
+              borderRadius:"var(--radius)", padding:"15px 17px", cursor:"pointer", display:"flex", gap:13, alignItems:"center", boxShadow:"var(--card-shadow)",
+            }}>
+              <span style={{ fontSize:24 }}>{t.icon}</span>
+              <span style={{ flex:1, minWidth:0 }}>
+                <span className="serif" style={{ display:"block", fontSize:17, color:C.ink, fontWeight:700, marginBottom:3 }}>{t.label}</span>
+                <span style={{ display:"block", fontSize:12.5, color:C.mute, lineHeight:1.5 }}>{t.desc}</span>
+                <span style={{ display:"block", marginTop:6, fontSize:12 }}>
+                  <span style={{ color:C.gold, fontWeight:700, marginRight:9 }}>카드 {t.cards.length} · 퀴즈 {qn}</span>
+                  <StatBadge st={st} />
+                </span>
+              </span>
+              <span style={{ color:C.gold, fontSize:19, fontWeight:700 }}>›</span>
+            </button>);
+        })()}
       </div>
     </Shell>;
   }
@@ -1137,7 +1347,7 @@ function App() {
     const qn = (window.TPAC_MEM_QUIZ && window.TPAC_MEM_QUIZ[topic.id] || []).length;
     return <Shell>
       <TopBar onHome={()=>setView("memPick")} label="암기 마스터" />
-      <h2 className="serif" style={{ fontSize:24, color:C.ink, margin:"6px 0 4px" }}>{topic.icon} {topic.label}</h2>
+      <h2 className="serif" style={{ fontSize:"var(--h2)", color:C.ink, margin:"6px 0 4px" }}>{topic.icon} {topic.label}</h2>
       <p style={{ color:C.mute, fontSize:13, marginTop:0, marginBottom:16 }}>{topic.desc}</p>
 
       <div style={{ display:"flex", gap:8, marginBottom:18, borderBottom:"1px solid "+C.line }}>
@@ -1162,11 +1372,11 @@ function App() {
       </div>}
 
       {memTab==="quiz" && <div className="fade" style={{ textAlign:"center", padding:"20px 0" }}>
-        <div style={{ background:C.ink, borderRadius:14, padding:"26px 22px", color:"#fff", marginBottom:18 }}>
+        <div style={{ background:C.panel, borderRadius:14, padding:"26px 22px", color:C.panelFg, marginBottom:18 }}>
           <div className="serif" style={{ fontSize:32, fontWeight:700 }}>{qn}문항 전체</div>
           <div style={{ color:C.goldSoft, fontSize:13, marginTop:6 }}>{topic.label} · 매번 전량 랜덤 출제</div>
         </div>
-        <p style={{ color:C.mute, fontSize:13, marginBottom:18, lineHeight:1.6 }}>이 주제의 모든 문항이 매번 다른 순서로 나옵니다. 문제·보기 순서가 섞이고, 정답 확인 후 해설·가이드를 볼 수 있어요.</p>
+        <p style={{ color:C.mute, fontSize:13, marginBottom:18, lineHeight:1.6 }}>이 주제의 모든 문항이 매번 다른 순서로 나옵니다. 문제·보기 순서가 섞이고, 보기를 누르면 바로 채점되고 해설·가이드가 이어집니다.</p>
         <Btn onClick={()=>startMemQuiz(topic.id)} primary wide>전체 퀴즈 시작 ({qn}문항)</Btn>
       </div>}
     </Shell>;
@@ -1177,9 +1387,9 @@ function App() {
 
 function ConceptView({ unit }) {
   return <div className="fade">
-    <div style={{ background:C.ink, borderRadius:12, padding:"15px 18px", marginBottom:16 }}>
+    <div style={{ background:C.panel, borderRadius:12, padding:"15px 18px", marginBottom:16 }}>
       <div style={{ color:C.goldSoft, fontSize:12, fontWeight:800, letterSpacing:".06em", marginBottom:8 }}>교재 목차 · {unit.label}</div>
-      <ol style={{ margin:0, paddingLeft:20, color:"#dbe3ee", fontSize:13, lineHeight:1.7 }}>
+      <ol style={{ margin:0, paddingLeft:20, color:C.panelBody, fontSize:13, lineHeight:1.7 }}>
         {unit.chapters.map((c,i)=><li key={i}>{c}</li>)}
       </ol>
     </div>
@@ -1201,7 +1411,7 @@ function TableView({ unitId }) {
       <div style={{ overflowX:"auto", border:"1px solid "+C.line, borderRadius:10 }}>
         <table style={{ borderCollapse:"collapse", width:"100%", fontSize:13, minWidth: tb.headers.length>2?520:0 }}>
           <thead>
-            <tr>{tb.headers.map((h,i)=><th key={i} style={{ background:C.ink, color:"#fff", textAlign:"left", padding:"9px 12px", fontWeight:700, whiteSpace:"nowrap" }}>{h}</th>)}</tr>
+            <tr>{tb.headers.map((h,i)=><th key={i} style={{ background:C.panel, color:C.panelFg, textAlign:"left", padding:"9px 12px", fontWeight:700, whiteSpace:"nowrap" }}>{h}</th>)}</tr>
           </thead>
           <tbody>
             {tb.rows.map((r,ri)=><tr key={ri} style={{ background:ri%2?C.paper:C.paper2 }}>
@@ -1229,9 +1439,9 @@ function FlashcardView({ unit }) {
           <div style={{ fontSize:12, fontWeight:700, color:C.gold, letterSpacing:".06em", marginBottom:12 }}>용어 · 개념</div>
           <div className="serif" style={{ fontSize:20, color:C.ink, lineHeight:1.4 }}>{card.f}</div>
         </div>
-        <div className="flip-face flip-back" style={{ background:C.ink, borderRadius:14, padding:"32px 24px", display:"flex", flexDirection:"column", justifyContent:"center", minHeight:190 }}>
+        <div className="flip-face flip-back" style={{ background:C.panel, borderRadius:14, padding:"32px 24px", display:"flex", flexDirection:"column", justifyContent:"center", minHeight:190 }}>
           <div style={{ fontSize:12, fontWeight:700, color:C.goldSoft, letterSpacing:".06em", marginBottom:12 }}>정답 · 설명</div>
-          <div style={{ fontSize:17, color:"#fff", lineHeight:1.55 }}>{card.b}</div>
+          <div style={{ fontSize:17, color:C.panelFg, lineHeight:1.55 }}>{card.b}</div>
         </div>
       </div>
     </div>
