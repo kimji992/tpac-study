@@ -99,6 +99,7 @@
 <script src="data-tables.js"></script>
 <script src="data-aml-timeline.js"></script>
 <script src="data-memorize.js"></script>
+<script src="data-mock-exams.js"></script>
 <script type="text/babel">
 const { useState } = React;
 
@@ -288,6 +289,7 @@ function fmtTime(sec){
 }
 
 const QUESTIONS = window.TPAC_QUESTIONS;
+const MOCKS = window.TPAC_MOCKS || [];
 const UNITS = window.TPAC_UNITS;
 const SUBJECTS = window.TPAC_SUBJECTS;
 const TIMELINE = window.TPAC_TIMELINE;
@@ -681,10 +683,30 @@ function App() {
         <li>답안 현황판에서 미응답·표시 문항으로 바로 이동합니다</li>
         <li>시간이 다 되면 자동으로 채점됩니다</li>
       </ul>
+      <h3 className="serif" style={{ fontSize:"var(--h3)", color:C.ink, margin:"4px 0 10px" }}>차수별 모의고사</h3>
+      <p style={{ color:C.mute, fontSize:12.5, margin:"0 0 12px", lineHeight:1.6 }}>
+        차수마다 문항이 고정되어 있습니다. 실제 시험처럼 과목①·② 배분과 배점 비중을 맞춰 구성했습니다.
+      </p>
+      <div style={{ display:"flex", flexDirection:"column", gap:9, marginBottom:22 }}>
+        {[1,2,3,4,5].map(r=>{
+          const m = MOCKS.find(x=>x.round===r);
+          const n = m ? m.questions.length : 0;
+          return <button key={r} disabled={!m}
+            onClick={()=>{ if(m) startExam(m.questions.map((q,i)=>({...q,_i:"m"+r+"_"+i})), m.minutes||120); }}
+            style={{ display:"flex", justifyContent:"space-between", alignItems:"center", width:"100%",
+              background: m?C.card:"transparent", color: m?C.ink:C.mute,
+              border:"1px solid "+(m?C.line:C.line), borderRadius:10, padding:"13px 15px",
+              fontSize:14, fontWeight:700, cursor: m?"pointer":"default", textAlign:"left" }}>
+            <span>제{r}차 모의고사</span>
+            <span style={{ color: m?C.gold:C.mute, fontSize:12.5, fontWeight:700 }}>{m?n+"문항 · 시작 ›":"준비중"}</span>
+          </button>;
+        })}
+      </div>
+      <h3 className="serif" style={{ fontSize:"var(--h3)", color:C.ink, margin:"4px 0 10px" }}>문제은행 랜덤 구성</h3>
       {mockTotal<100 && <p style={{ color:C.mute, fontSize:12.5, marginBottom:16, lineHeight:1.6 }}>
         현재 수록 문제가 실전 100문항에 못 미쳐, 가능한 최대({mockTotal}문항)로 구성합니다. 문제가 추가되면 자동으로 100문항까지 늘어납니다.
       </p>}
-      <Btn onClick={startMock} primary wide>모의고사 시작 ({mockTotal}문항)</Btn>
+      <Btn onClick={startMock} primary wide>랜덤 모의고사 시작 ({mockTotal}문항)</Btn>
     </Shell>;
   }
 
@@ -780,7 +802,7 @@ function App() {
         {isNegative(q) && <span style={{ fontSize:11, fontWeight:800, color:C.panelFg, background:C.bad, padding:"3px 9px", borderRadius:999 }}>옳지 않은 것 찾기</span>}
         {examMarks[idx] && <span style={{ fontSize:11, fontWeight:800, color:C.ink, background:C.goldSoft, padding:"3px 9px", borderRadius:999 }}>나중에 다시</span>}
       </div>
-      <p className="serif fade" key={idx} style={{ fontSize:"var(--qtext)", color:C.ink, lineHeight:1.55, margin:"0 0 20px" }}>{q.q}</p>
+      <p className="serif fade" key={idx} style={{ fontSize:"var(--qtext)", color:C.ink, lineHeight:1.55, margin:"0 0 20px", whiteSpace:"pre-wrap" }}>{q.q}</p>
       <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
         {q.choices.map((c,i)=>{
           const isP = examAns[idx]===i;
@@ -1005,7 +1027,7 @@ function App() {
               <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
                 {hits.q.map((q,i)=><div key={i} style={{ background:C.paper2, border:"1px solid "+C.line, borderLeft:"3px solid "+C.gold, borderRadius:8, padding:"13px 16px" }}>
                   <div style={{ fontSize:11.5, color:C.mute, marginBottom:5 }}>{q._src} · {q.chapter}</div>
-                  <p style={{ color:C.ink, fontWeight:600, fontSize:14.5, margin:"0 0 7px", lineHeight:1.55 }}>{q.q}</p>
+                  <p style={{ color:C.ink, fontWeight:600, fontSize:14.5, margin:"0 0 7px", lineHeight:1.55, whiteSpace:"pre-wrap" }}>{q.q}</p>
                   <div style={{ fontSize:13, color:C.ok, fontWeight:700, marginBottom:5 }}>정답: {q.choices[q.answer]}</div>
                   <div style={{ fontSize:12.5, color:C.ink2, lineHeight:1.6 }}>{q.explain}</div>
                 </div>)}
@@ -1089,7 +1111,7 @@ function App() {
         <span style={{ fontSize:12, color:C.mute }}>{q.chapter}</span>
         {isNegative(q) && <span style={{ fontSize:11, fontWeight:800, color:C.panelFg, background:C.bad, padding:"3px 9px", borderRadius:999 }}>옳지 않은 것 찾기</span>}
       </div>
-      <p className="serif fade" key={q._i} style={{ fontSize:"var(--qtext)", color:C.ink, lineHeight:1.55, margin:"0 0 20px" }}>{q.q}</p>
+      <p className="serif fade" key={q._i} style={{ fontSize:"var(--qtext)", color:C.ink, lineHeight:1.55, margin:"0 0 20px", whiteSpace:"pre-wrap" }}>{q.q}</p>
       <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
         {q.choices.map((c,i)=>{
           const isP = picked===i, isA = i===q.answer;
@@ -1203,7 +1225,7 @@ function App() {
         <h3 className="serif" style={{ color:C.ink, fontSize:18, margin:"0 0 10px" }}>오답 복습 ({wrongs.length})</h3>
         <div style={{ display:"flex", flexDirection:"column", gap:12, marginBottom:22 }}>
           {wrongs.map((a,i)=><div key={i} style={{ background:C.paper2, border:"1px solid "+C.line, borderLeft:"4px solid "+C.bad, borderRadius:10, padding:"14px 18px" }}>
-            <p style={{ color:C.ink, fontWeight:600, fontSize:15, margin:"0 0 8px" }}>{a.q.q}</p>
+            <p style={{ color:C.ink, fontWeight:600, fontSize:15, margin:"0 0 8px", whiteSpace:"pre-wrap" }}>{a.q.q}</p>
             <div style={{ fontSize:13, color:C.bad, marginBottom:3 }}>내 답: {(a.chosen===null||a.chosen===undefined) ? "(미응답)" : a.q.choices[a.chosen]}</div>
             <div style={{ fontSize:13, color:C.ok, fontWeight:600, marginBottom:6 }}>정답: {a.q.choices[a.q.answer]}</div>
             <div style={{ fontSize:13, color:C.ink2, lineHeight:1.6 }}>{a.q.explain}</div>
